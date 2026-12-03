@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKONICK — Objednávka saka na mieru</title>
+    <style>
+        /* DIZAJN A ŠTÝL (CSS) */
+        :root {
+            --primary-color: #0b132b; /* Námornícka modrá */
+            --accent-color: #c5a059;  /* Zlatá */
+            --text-light: #ffffff;
+            --text-muted: #a3b1c6;
+            --bg-card: #1c2541;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .order-container {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--accent-color);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            border: 1px solid #3a506b;
+            border-radius: 6px;
+            color: var(--text-light);
+            font-size: 16px;
+            box-sizing: border-box; /* Dôležité kvôli paddingu */
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .price-box {
+            background-color: rgba(197, 160, 89, 0.1);
+            border: 1px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .price-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .price-value {
+            font-size: 22px;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background-color: #e0b86c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #successMessage {
+            background-color: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            color: #81C784;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Responsivita pre mobily */
+        @media (max-width: 600px) {
+            .order-container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="order-container">
+        <h1>IKONICK</h1>
+        <p class="subtitle">Objednávka saka na mieru — Žilina</p>
+
+        <form id="ikonickOrderForm">
+            <!-- Osobné údaje -->
+            <div class="form-group">
+                <label for="fullName">Meno a priezvisko</label>
+                <input type="text" id="fullName" name="fullName" placeholder="Ján Kováč" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="jan.kovac@email.sk" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Telefónne číslo</label>
+                <input type="tel" id="phone" name="phone" placeholder="+421 900 123 456" required>
+            </div>
+
+            <!-- Výber látky a výpočet ceny -->
+            <div class="form-group">
+                <label for="fabric">Výber kategórie látky</label>
+                <select id="fabric" name="fabric" required onchange="updatePrice()">
+                    <option value="" disabled selected>-- Vyberte si látku --</option>
+                    <option value="45" data-name="Classic (Vlna)">Classic (Vlna/Hopsack) — od 45 €/m</option>
+                    <option value="65" data-name="English Heritage (Flanel)">English Heritage (Flanel/Tweed) — od 65 €/m</option>
+                    <option value="95" data-name="Ikonick Reserve (Kašmír)">Ikonick Reserve (Kašmír/Hodváb) — od 95 €/m</option>
+                </select>
+            </div>
+
+            <div class="price-box">
+                <span class="price-label">Orientačná cena materiálu (látka + podšívka)*</span><br>
+                <span class="price-value" id="totalMaterialPrice">0 €</span>
+            </div>
+
+            <!-- Poznámka -->
+            <div class="form-group">
+                <label for="notes">Poznámka (nepovinné)</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Preferovaný termín merania, špeciálne požiadavky..."></textarea>
+            </div>
+
+            <!-- Tlačidlo -->
+            <button type="submit" class="submit-btn">Odoslať nezáväznú objednávku</button>
+        </form>
+
+        <!-- Správa po odoslaní -->
+        <div id="successMessage" class="hidden">
+            ✓ Ďakujeme za vašu objednávku, <strong><span id="clientName"></span></strong>!<br>
+            Budeme vás kontaktovať do 24 hodín ohľadom ďalšieho postupu a merania v našom showroome v Žiline.
+        </div>
+        
+        <p style="font-size: 10px; color: var(--text-muted); text-align: center; margin-top: 20px;">
+            *Uvedená cena je len orientačný odhad za 1,8m látky a 1,5m podšívky. Presná cena bude stanovená pri osobnej konzultácii.
+        </p>
+    </div>
+
+    <script>
+        // LOGIKA A VÝPOČTY (JavaScript)
+
+        function updatePrice() {
+            const fabricSelect = document.getElementById('fabric');
+            const pricePerMeter = fabricSelect.value; // Získame cenu z value
+            const materialPriceDisplay = document.getElementById('totalMaterialPrice');
+
+            if (!pricePerMeter) {
+                materialPriceDisplay.innerText = "0 €";
+                return;
+            }
+
+            // Konštanty pre odhad spotreby (na jedno sako)
+            const metersNeeded = 1.8; // Látka
+            const liningPricePerMeter = 15; // Odhad ceny podšívky
+            const liningMeters = 1.5;
+
+            // Výpočet: (Cena látky * 1.8m) + (Cena podšívky * 1.5m)
+            const estimatedFabricCost = (pricePerMeter * metersNeeded);
+            const estimatedLiningCost = (liningPricePerMeter * liningMeters);
+            const totalPrice = Math.round(estimatedFabricCost + estimatedLiningCost);
+
+            materialPriceDisplay.innerText = totalPrice + " €";
+        }
+
+        // Spracovanie odoslania formulára
+        document.getElementById('ikonickOrderForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Zabraňuje znovunačítaniu stránky
+
+            // Získanie mena pre ďakovnú správu
+            const name = document.getElementById('fullName').value;
+            document.getElementById('clientName').innerText = name;
+
+            // Skrytie formulára
+            this.style.display = 'none';
+
+            // Zobrazenie správy
+            document.getElementById('successMessage').classList.remove('hidden');
+
+            // V reálnom projekte by sa tu poslali dáta na server (napr. cez email alebo databázu)
+            // console.log("Odosielajú sa dáta:", {
+            //     name: name,
+            //     email: document.getElementById('email').value,
+            //     fabric: document.getElementById('fabric').options[document.getElementById('fabric').selectedIndex].text
+            // });
+        });
+    </script>
+
+</body>
+</html>
